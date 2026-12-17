@@ -1,0 +1,150 @@
+{% extends 'bills/base.html' %}
+
+{% block title %}Invoice {{ bill.bill_id }} | Seller Buyer Bill System{% endblock %}
+
+{% block content %}
+<div style="max-width: 860px; margin: 0 auto;">
+    <div style="margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+            {% if is_seller_view %}
+                <a href="{% url 'seller_bills' %}" class="btn btn-secondary btn-sm">&larr; Back to My Bills</a>
+            {% elif is_buyer_view %}
+                <a href="{% url 'buyer_my_bills' %}" class="btn btn-secondary btn-sm">&larr; Back to Saved Bills</a>
+            {% else %}
+                <a href="{% url 'home' %}" class="btn btn-secondary btn-sm">&larr; Home</a>
+            {% endif %}
+            <span class="nav-role-badge badge-buyer">Verified Invoice</span>
+        </div>
+
+        <div style="display: flex; gap: 10px;">
+            <button onclick="window.print()" class="btn btn-secondary btn-sm">🖨️ Print Invoice</button>
+            <a href="{% url 'scan_bill' bill.bill_id %}" class="btn btn-primary btn-sm" target="_blank">Open Verification Page &rarr;</a>
+        </div>
+    </div>
+
+    <!-- Invoice Box -->
+    <div class="invoice-box">
+        <div class="invoice-header">
+            <div>
+                <div style="font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted);">Digital Invoice</div>
+                <div class="invoice-id-badge">{{ bill.bill_id }}</div>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-size: 0.875rem; color: var(--text-muted);">Issue Date</div>
+                <div style="font-weight: 600;">{{ bill.created_at|date:"M d, Y H:i" }}</div>
+            </div>
+        </div>
+
+        <!-- Meta Information Grid -->
+        <div class="invoice-meta-grid">
+            <div class="meta-block">
+                <div class="meta-title">Seller Information</div>
+                <div class="meta-content">{{ bill.seller.get_full_name|default:bill.seller.username }}</div>
+                {% if bill.seller.profile.phone %}
+                    <div style="color: var(--text-muted); font-size: 0.8125rem; margin-top: 2px;">📞 {{ bill.seller.profile.phone }}</div>
+                {% endif %}
+                <div style="color: var(--text-muted); font-size: 0.8125rem;">✉️ {{ bill.seller.email }}</div>
+            </div>
+
+            <div class="meta-block">
+                <div class="meta-title">Customer / Buyer</div>
+                <div class="meta-content">
+                    {% if bill.buyer %}
+                        {{ bill.buyer.get_full_name|default:bill.buyer.username }}
+                    {% else %}
+                        <span style="color: var(--text-muted);">Walk-in Customer / Open QR Scan</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="meta-block">
+                <div class="meta-title">Status</div>
+                <div class="meta-content" style="color: #34d399; display: flex; align-items: center; gap: 6px;">
+                    <span style="width: 8px; height: 8px; background: #34d399; border-radius: 50%;"></span>
+                    Valid & Verified
+                </div>
+            </div>
+        </div>
+
+        <!-- Items Table -->
+        <div class="table-responsive" style="margin-bottom: 24px;">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Product Description</th>
+                        <th style="text-align: right;">Unit Price</th>
+                        <th style="text-align: center;">Quantity</th>
+                        <th style="text-align: right;">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in bill.items.all %}
+                        <tr>
+                            <td style="color: var(--text-muted); width: 40px;">{{ forloop.counter }}</td>
+                            <td style="font-weight: 600;">{{ item.product_name }}</td>
+                            <td style="text-align: right;">₹{{ item.price|floatformat:2 }}</td>
+                            <td style="text-align: center;">{{ item.quantity }}</td>
+                            <td style="text-align: right; font-weight: 700;">₹{{ item.total|floatformat:2 }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: var(--text-muted);">No items recorded.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Totals -->
+        <div class="invoice-totals">
+            <div class="totals-row">
+                <span>Subtotal:</span>
+                <span>₹{{ bill.subtotal|floatformat:2 }}</span>
+            </div>
+            <div class="totals-row">
+                <span>Tax / GST:</span>
+                <span>₹{{ bill.tax|floatformat:2 }}</span>
+            </div>
+            <div class="totals-row grand-total">
+                <span>Grand Total:</span>
+                <span style="color: #34d399;">₹{{ bill.grand_total|floatformat:2 }}</span>
+            </div>
+        </div>
+
+        <!-- QR Code Verification Section -->
+        <div class="qr-section">
+            {% if bill.qr_code %}
+                <div class="qr-image-wrapper">
+                    <img src="{{ bill.qr_code.url }}" alt="QR Code for {{ bill.bill_id }}">
+                </div>
+            {% endif %}
+
+            <div style="flex: 1;">
+                <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 6px;">Scan to Verify Bill</h3>
+                <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 14px;">
+                    Scan this QR code with any smartphone or camera to verify authenticity and save the invoice.
+                </p>
+
+                <div style="margin-bottom: 12px;">
+                    <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 4px;">Verification URL</div>
+                    <code style="background: rgba(0,0,0,0.3); padding: 6px 10px; border-radius: 6px; font-size: 0.8125rem; color: #a5b4fc; word-break: break-all; display: block;">
+                        {{ scan_url }}
+                    </code>
+                </div>
+
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button type="button" class="btn btn-secondary btn-sm" data-copy-text="{{ scan_url }}">
+                        📋 Copy Verification Link
+                    </button>
+                    {% if bill.qr_code %}
+                        <a href="{{ bill.qr_code.url }}" download="{{ bill.bill_id }}.png" class="btn btn-secondary btn-sm">
+                            ⬇️ Download QR Image
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends 'bills/base.html' %}
+
+{% block title %}Verify & Scan Bill {{ bill.bill_id }} | Seller Buyer Bill System{% endblock %}
+
+{% block content %}
+<div style="max-width: 820px; margin: 0 auto;">
+    
+    <!-- Top Verification Banner -->
+    <div style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: var(--radius-lg); padding: 20px 24px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+        <div style="display: flex; align-items: center; gap: 14px;">
+            <div style="width: 44px; height: 44px; border-radius: 50%; background: #10b981; color: white; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
+                ✓
+            </div>
+            <div>
+                <h2 style="font-size: 1.15rem; font-weight: 700; color: #6ee7b7;">Official Verified Bill</h2>
+                <p style="color: var(--text-muted); font-size: 0.8125rem;">This invoice is authenticated against the official merchant database.</p>
+            </div>
+        </div>
+
+        <div>
+            {% if user.is_authenticated and is_buyer_user %}
+                {% if is_saved_by_user %}
+                    <span class="btn btn-success btn-sm" style="cursor: default;">
+                        ✓ Bill Saved in Your Account
+                    </span>
+                {% else %}
+                    <a href="{% url 'save_bill' bill.bill_id %}" class="btn btn-primary btn-sm">
+                        💾 Save Bill to My Account
+                    </a>
+                {% endif %}
+            {% elif not user.is_authenticated %}
+                <a href="{% url 'login' %}?next={% url 'scan_bill' bill.bill_id %}" class="btn btn-secondary btn-sm">
+                    Log in as Buyer to Save
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Invoice Details Card -->
+    <div class="invoice-box">
+        <div class="invoice-header">
+            <div>
+                <span style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted);">Bill Reference</span>
+                <div class="invoice-id-badge">{{ bill.bill_id }}</div>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-size: 0.8125rem; color: var(--text-muted);">Issue Timestamp</div>
+                <div style="font-weight: 600;">{{ bill.created_at|date:"M d, Y H:i" }}</div>
+            </div>
+        </div>
+
+        <div class="invoice-meta-grid">
+            <div class="meta-block">
+                <div class="meta-title">Merchant / Seller</div>
+                <div class="meta-content">{{ bill.seller.get_full_name|default:bill.seller.username }}</div>
+                {% if bill.seller.profile.phone %}
+                    <div style="color: var(--text-muted); font-size: 0.8125rem; margin-top: 2px;">📞 Phone: {{ bill.seller.profile.phone }}</div>
+                {% endif %}
+                <div style="color: var(--text-muted); font-size: 0.8125rem;">✉️ Email: {{ bill.seller.email }}</div>
+            </div>
+
+            <div class="meta-block">
+                <div class="meta-title">Security & Verification</div>
+                <div class="meta-content" style="color: #34d399;">
+                    ✓ Database Validated
+                </div>
+                <div style="color: var(--text-muted); font-size: 0.8125rem; margin-top: 2px;">
+                    Integrity check passed
+                </div>
+            </div>
+        </div>
+
+        <!-- Products List -->
+        <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 12px;">Itemized Products</h3>
+        <div class="table-responsive" style="margin-bottom: 20px;">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th style="text-align: right;">Unit Price</th>
+                        <th style="text-align: center;">Qty</th>
+                        <th style="text-align: right;">Item Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in bill.items.all %}
+                        <tr>
+                            <td style="font-weight: 600;">{{ item.product_name }}</td>
+                            <td style="text-align: right;">₹{{ item.price|floatformat:2 }}</td>
+                            <td style="text-align: center;">{{ item.quantity }}</td>
+                            <td style="text-align: right; font-weight: 700; color: #a5b4fc;">₹{{ item.total|floatformat:2 }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Financial Breakdown -->
+        <div class="invoice-totals">
+            <div class="totals-row">
+                <span>Subtotal:</span>
+                <span>₹{{ bill.subtotal|floatformat:2 }}</span>
+            </div>
+            <div class="totals-row">
+                <span>Tax:</span>
+                <span>₹{{ bill.tax|floatformat:2 }}</span>
+            </div>
+            <div class="totals-row grand-total">
+                <span>Grand Total:</span>
+                <span style="color: #34d399;">₹{{ bill.grand_total|floatformat:2 }}</span>
+            </div>
+        </div>
+
+        <!-- Bottom Action Bar -->
+        <div style="margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+            <button onclick="window.print()" class="btn btn-secondary btn-sm">🖨️ Print Receipt</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-copy-text="{{ scan_url }}">
+                📋 Copy Bill Link
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}

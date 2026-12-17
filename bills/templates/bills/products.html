@@ -1,0 +1,66 @@
+{% extends 'bills/base.html' %}
+
+{% block title %}My Products | Seller Buyer Bill System{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 28px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+    <div>
+        <h1 style="font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em;">Product Catalog</h1>
+        <p style="color: var(--text-muted); font-size: 0.875rem; margin-top: 4px;">Manage your inventory and pricing for bill generation.</p>
+    </div>
+    <a href="{% url 'seller_product_create' %}" class="btn btn-primary">+ Add New Product</a>
+</div>
+
+<div class="card">
+    {% if products %}
+        <div class="table-responsive">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Description</th>
+                        <th>Price</th>
+                        <th>Stock Available</th>
+                        <th>Created</th>
+                        <th style="text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in products %}
+                        <tr>
+                            <td style="font-weight: 600; color: var(--text-main);">{{ p.name }}</td>
+                            <td style="color: var(--text-muted); max-width: 250px;">{{ p.description|default:"—"|truncatewords:10 }}</td>
+                            <td style="font-weight: 700; color: #a5b4fc;">₹{{ p.price|floatformat:2 }}</td>
+                            <td>
+                                {% if p.stock > 10 %}
+                                    <span class="nav-role-badge badge-buyer">{{ p.stock }} in stock</span>
+                                {% elif p.stock > 0 %}
+                                    <span class="nav-role-badge" style="background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4);">
+                                        Low: {{ p.stock }} left
+                                    </span>
+                                {% else %}
+                                    <span class="nav-role-badge" style="background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4);">
+                                        Out of stock
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>{{ p.created_at|date:"M d, Y" }}</td>
+                            <td style="text-align: right;">
+                                <a href="{% url 'seller_product_edit' p.pk %}" class="btn btn-secondary btn-sm" style="margin-right: 6px;">Edit</a>
+                                <a href="{% url 'seller_product_delete' p.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: 48px 20px; color: var(--text-muted);">
+            <div class="stat-icon purple" style="margin: 0 auto 16px;">📦</div>
+            <p style="font-size: 1.1rem; margin-bottom: 8px;">No products in your catalog yet.</p>
+            <p style="font-size: 0.875rem; margin-bottom: 20px;">Add products with prices to easily generate multi-item invoices.</p>
+            <a href="{% url 'seller_product_create' %}" class="btn btn-primary">Add Your First Product</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

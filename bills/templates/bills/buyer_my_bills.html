@@ -1,0 +1,60 @@
+{% extends 'bills/base.html' %}
+
+{% block title %}My Saved Bills | Seller Buyer Bill System{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 28px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+    <div>
+        <h1 style="font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em;">My Saved Invoices</h1>
+        <p style="color: var(--text-muted); font-size: 0.875rem; margin-top: 4px;">Collection of all verified merchant bills saved to your buyer account.</p>
+    </div>
+    <a href="{% url 'verify_bill_search' %}" class="btn btn-secondary">🔍 Scan / Verify New Bill</a>
+</div>
+
+<div class="card">
+    {% if bills %}
+        <div class="table-responsive">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Bill ID</th>
+                        <th>Seller / Merchant</th>
+                        <th>Contact</th>
+                        <th>Date</th>
+                        <th>Items</th>
+                        <th>Grand Total</th>
+                        <th style="text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in bills %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'buyer_bill_detail' b.bill_id %}" style="color: var(--primary); text-decoration: none; font-weight: 700;">
+                                    {{ b.bill_id }}
+                                </a>
+                            </td>
+                            <td style="font-weight: 600;">{{ b.seller.get_full_name|default:b.seller.username }}</td>
+                            <td style="color: var(--text-muted);">{{ b.seller.profile.phone|default:b.seller.email }}</td>
+                            <td>{{ b.created_at|date:"M d, Y" }}</td>
+                            <td>{{ b.items.count }} item{{ b.items.count|pluralize }}</td>
+                            <td style="font-weight: 700; color: #34d399;">₹{{ b.grand_total|floatformat:2 }}</td>
+                            <td style="text-align: right;">
+                                <a href="{% url 'buyer_bill_detail' b.bill_id %}" class="btn btn-secondary btn-sm" style="margin-right: 6px;">View Receipt</a>
+                                <a href="{% url 'scan_bill' b.bill_id %}" class="btn btn-primary btn-sm" target="_blank">QR Page</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: 48px 20px; color: var(--text-muted);">
+            <div class="stat-icon emerald" style="margin: 0 auto 16px;">📁</div>
+            <p style="font-size: 1.1rem; margin-bottom: 8px;">You haven't saved any bills yet.</p>
+            <p style="font-size: 0.875rem; margin-bottom: 20px;">Scan any QR code from a seller's invoice to verify and save it here.</p>
+            <a href="{% url 'verify_bill_search' %}" class="btn btn-primary">Verify a Bill</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Seller Buyer Bill System{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- Main Navigation Bar -->
+    <header class="navbar">
+        <div class="app-container navbar-inner">
+            <a href="{% url 'home' %}" class="brand-link">
+                <div class="brand-badge">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm13-2h3v2h-3v-2zm-3 2h2v3h-2v-3zm3 3h3v3h-3v-3zm-5 1h2v2h-2v-2zm3-3h2v2h-2v-2z"/>
+                    </svg>
+                </div>
+                <span>SellerBuyer<span style="color: var(--primary);">Bill</span></span>
+            </a>
+
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="{% url 'verify_bill_search' %}" class="nav-link">Verify Bill</a></li>
+                    
+                    {% if user.is_authenticated %}
+                        {% if user.profile.is_seller %}
+                            <li><a href="{% url 'seller_dashboard' %}" class="nav-link">Dashboard</a></li>
+                            <li><a href="{% url 'seller_products' %}" class="nav-link">Products</a></li>
+                            <li><a href="{% url 'seller_bills' %}" class="nav-link">My Bills</a></li>
+                            <li><a href="{% url 'seller_bill_create' %}" class="btn btn-primary btn-sm">+ Create Bill</a></li>
+                            <li><span class="nav-role-badge badge-seller">Seller: {{ user.username }}</span></li>
+                        {% elif user.profile.is_buyer %}
+                            <li><a href="{% url 'buyer_dashboard' %}" class="nav-link">Dashboard</a></li>
+                            <li><a href="{% url 'buyer_my_bills' %}" class="nav-link">Saved Bills</a></li>
+                            <li><span class="nav-role-badge badge-buyer">Buyer: {{ user.username }}</span></li>
+                        {% endif %}
+                        <li><a href="{% url 'logout' %}" class="btn btn-secondary btn-sm">Logout</a></li>
+                    {% else %}
+                        <li><a href="{% url 'login' %}" class="nav-link">Login</a></li>
+                        <li><a href="{% url 'register_seller' %}" class="btn btn-primary btn-sm">Seller Sign Up</a></li>
+                        <li><a href="{% url 'register_buyer' %}" class="btn btn-secondary btn-sm">Buyer Sign Up</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        <div class="app-container">
+            <!-- Alert Messages -->
+            {% if messages %}
+                <div class="alerts-container">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">
+                            <span>{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="app-container">
+            <p>&copy; 2026 Seller Buyer Bill System &bull; Production-Style Django + FastAPI Architecture &bull; SQLite Database</p>
+        </div>
+    </footer>
+
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

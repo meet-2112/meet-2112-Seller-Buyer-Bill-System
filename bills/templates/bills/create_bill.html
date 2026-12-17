@@ -1,0 +1,746 @@
+{% extends 'bills/base.html' %}
+
+{% block title %}Create New Bill | Seller Buyer Bill{% endblock %}
+
+{% block content %}
+
+<style>
+    .create-wrapper {
+        max-width: 1030px;
+        margin: 45px auto;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+
+    .page-header h1 {
+        margin: 0;
+        font-size: 32px;
+    }
+
+    .page-header p {
+        margin-top: 8px;
+        color: #9aa4bd;
+    }
+
+    .back-btn {
+        text-decoration: none;
+        background: #1b2030;
+        color: white;
+        padding: 10px 16px;
+        border-radius: 8px;
+        border: 1px solid #30374c;
+    }
+
+    .bill-card {
+        background: #111727;
+        border: 1px solid #252d42;
+        border-radius: 18px;
+        padding: 26px;
+    }
+
+    .bill-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #252d42;
+    }
+
+    .bill-header h2 {
+        margin: 0;
+    }
+
+    .add-btn {
+        background: #292f40;
+        border: 1px solid #444c61;
+        color: white;
+        padding: 10px 17px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .add-btn:hover {
+        background: #3a4054;
+    }
+
+    .items-header,
+    .item-row {
+        display: grid;
+        grid-template-columns: 2.5fr 1fr 1fr 1fr 70px;
+        gap: 15px;
+        align-items: center;
+    }
+
+    .items-header {
+        padding: 20px 16px 12px;
+        color: #9aa4bd;
+        font-size: 13px;
+        font-weight: bold;
+        text-transform: uppercase;
+    }
+
+    .item-row {
+        padding: 15px 16px;
+        border-top: 1px solid #252d42;
+    }
+
+    select,
+    input {
+        width: 100%;
+        box-sizing: border-box;
+        background: #0c1220;
+        color: white;
+        border: 1px solid #273149;
+        border-radius: 10px;
+        padding: 13px;
+        font-size: 15px;
+        outline: none;
+    }
+
+    select:focus,
+    input:focus {
+        border-color: #8b5cf6;
+    }
+
+    .total-cell {
+        color: #aebcff;
+        font-weight: 700;
+    }
+
+    .remove-btn {
+        width: 40px;
+        height: 40px;
+        border: none;
+        border-radius: 8px;
+        background: #ef4444;
+        color: white;
+        font-size: 18px;
+        cursor: pointer;
+    }
+
+    .remove-btn:hover {
+        background: #dc2626;
+    }
+
+    .summary {
+        width: 420px;
+        max-width: 100%;
+        margin-left: auto;
+        margin-top: 25px;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        color: #aeb6ca;
+    }
+
+    .summary-row strong {
+        color: white;
+    }
+
+    .tax-input {
+        width: 140px;
+        text-align: right;
+    }
+
+    .grand-total {
+        border-top: 1px solid #30384d;
+        margin-top: 10px;
+        padding-top: 18px;
+        font-size: 23px;
+        font-weight: bold;
+        color: white;
+    }
+
+    .grand-total span:last-child {
+        color: #22d3a5;
+    }
+
+    .actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 15px;
+        margin-top: 25px;
+    }
+
+    .cancel-btn {
+        text-decoration: none;
+        background: #1b2030;
+        color: white;
+        padding: 14px 25px;
+        border-radius: 10px;
+        border: 1px solid #30374c;
+    }
+
+    .generate-btn {
+        border: none;
+        background: linear-gradient(90deg, #7c4dff, #c238ed);
+        color: white;
+        padding: 14px 28px;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .empty-message {
+        text-align: center;
+        color: #8993aa;
+        padding: 30px;
+        display: none;
+    }
+
+    @media (max-width: 800px) {
+        .items-header {
+            display: none;
+        }
+
+        .item-row {
+            grid-template-columns: 1fr;
+            gap: 10px;
+            padding: 20px 10px;
+        }
+
+        .remove-btn {
+            width: 100%;
+        }
+
+        .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+    }
+</style>
+
+<div class="create-wrapper">
+
+    <div class="page-header">
+        <div>
+            <h1>Create New Bill</h1>
+            <p>Generate an invoice with dynamic product items and auto-generated QR code.</p>
+        </div>
+
+        <a href="{% url 'seller_bills' %}" class="back-btn">
+            ← Back to My Bills
+        </a>
+    </div>
+
+    <form method="POST" id="billForm">
+        {% csrf_token %}
+
+        <div class="bill-card">
+
+            <div class="bill-header">
+                <h2>Bill Items</h2>
+
+                <button type="button" class="add-btn" id="addItemBtn">
+                    + Add Item
+                </button>
+            </div>
+
+            <div class="items-header">
+                <div>Product</div>
+                <div>Unit Price (₹)</div>
+                <div>Quantity</div>
+                <div>Total (₹)</div>
+                <div>Action</div>
+            </div>
+
+            <div id="itemsContainer">
+
+                <!-- First Item -->
+                <div class="item-row">
+
+                    <div>
+                        <select name="product_id[]" class="product-select" required>
+
+                            <option value="">Select Product</option>
+
+                            {% for product in products %}
+                                <option
+                                    value="{{ product.id }}"
+                                    data-price="{{ product.price }}"
+                                    data-stock="{{ product.stock }}"
+                                >
+                                    {{ product.name }} (Stock: {{ product.stock }})
+                                </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <div>
+                        <input
+                            type="number"
+                            name="price[]"
+                            class="price-input"
+                            value="0.00"
+                            step="0.01"
+                            min="0"
+                            readonly
+                        >
+                    </div>
+
+                    <div>
+                        <input
+                            type="number"
+                            name="quantity[]"
+                            class="quantity-input"
+                            value="1"
+                            min="1"
+                            step="1"
+                        >
+                    </div>
+
+                    <div class="total-cell">
+                        ₹<span class="item-total">0.00</span>
+                    </div>
+
+                    <div>
+                        <button type="button" class="remove-btn">
+                            ×
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="empty-message" id="emptyMessage">
+                No items added.
+            </div>
+
+            <!-- Summary -->
+            <div class="summary">
+
+                <div class="summary-row">
+                    <span>Subtotal:</span>
+                    <strong>₹<span id="subtotal">0.00</span></strong>
+                </div>
+
+                <div class="summary-row">
+                    <span>Tax / GST (₹):</span>
+
+                    <input
+                        type="number"
+                        name="tax_amount"
+                        id="taxAmount"
+                        class="tax-input"
+                        value="0.00"
+                        min="0"
+                        step="0.01"
+                    >
+                </div>
+
+                <div class="summary-row grand-total">
+                    <span>Grand Total:</span>
+                    <span>₹<span id="grandTotal">0.00</span></span>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="actions">
+
+            <a href="{% url 'seller_bills' %}" class="cancel-btn">
+                Cancel
+            </a>
+
+            <button type="submit" class="generate-btn">
+                ⚡ Generate Bill & QR Code
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const container = document.getElementById("itemsContainer");
+    const addItemBtn = document.getElementById("addItemBtn");
+    const subtotalElement = document.getElementById("subtotal");
+    const grandTotalElement = document.getElementById("grandTotal");
+    const taxAmount = document.getElementById("taxAmount");
+    const emptyMessage = document.getElementById("emptyMessage");
+
+    /*
+    --------------------------------------------------
+    GET PRODUCT OPTIONS
+    --------------------------------------------------
+    */
+
+    function getProductOptions() {
+
+        return `
+            <option value="">Select Product</option>
+
+            {% for product in products %}
+                <option
+                    value="{{ product.id }}"
+                    data-price="{{ product.price }}"
+                    data-stock="{{ product.stock }}"
+                >
+                    {{ product.name }} (Stock: {{ product.stock }})
+                </option>
+            {% endfor %}
+        `;
+    }
+
+
+    /*
+    --------------------------------------------------
+    ADD NEW ITEM
+    --------------------------------------------------
+    */
+
+    addItemBtn.addEventListener("click", function () {
+
+        const row = document.createElement("div");
+
+        row.className = "item-row";
+
+        row.innerHTML = `
+
+            <div>
+                <select name="product_id[]" class="product-select" required>
+                    ${getProductOptions()}
+                </select>
+            </div>
+
+            <div>
+                <input
+                    type="number"
+                    name="price[]"
+                    class="price-input"
+                    value="0.00"
+                    step="0.01"
+                    min="0"
+                    readonly
+                >
+            </div>
+
+            <div>
+                <input
+                    type="number"
+                    name="quantity[]"
+                    class="quantity-input"
+                    value="1"
+                    min="1"
+                    step="1"
+                >
+            </div>
+
+            <div class="total-cell">
+                ₹<span class="item-total">0.00</span>
+            </div>
+
+            <div>
+                <button type="button" class="remove-btn">
+                    ×
+                </button>
+            </div>
+
+        `;
+
+        container.appendChild(row);
+
+        updateEmptyMessage();
+
+    });
+
+
+    /*
+    --------------------------------------------------
+    PRODUCT CHANGE
+    --------------------------------------------------
+    */
+
+    container.addEventListener("change", function (event) {
+
+        if (event.target.classList.contains("product-select")) {
+
+            const select = event.target;
+
+            const row = select.closest(".item-row");
+
+            const selectedOption =
+                select.options[select.selectedIndex];
+
+            const price =
+                parseFloat(selectedOption.dataset.price) || 0;
+
+            const stock =
+                parseInt(selectedOption.dataset.stock) || 0;
+
+            const priceInput =
+                row.querySelector(".price-input");
+
+            const quantityInput =
+                row.querySelector(".quantity-input");
+
+            priceInput.value = price.toFixed(2);
+
+            /*
+            Set maximum quantity according to stock
+            */
+
+            if (stock > 0) {
+                quantityInput.max = stock;
+
+                if (parseInt(quantityInput.value) > stock) {
+                    quantityInput.value = stock;
+                }
+            }
+
+            calculateRow(row);
+
+        }
+
+    });
+
+
+    /*
+    --------------------------------------------------
+    QUANTITY CHANGE
+    --------------------------------------------------
+    */
+
+    container.addEventListener("input", function (event) {
+
+        if (event.target.classList.contains("quantity-input")) {
+
+            const row = event.target.closest(".item-row");
+
+            calculateRow(row);
+
+        }
+
+        if (event.target.id === "taxAmount") {
+            calculateGrandTotal();
+        }
+
+    });
+
+
+    /*
+    --------------------------------------------------
+    REMOVE ITEM
+    --------------------------------------------------
+    */
+
+    container.addEventListener("click", function (event) {
+
+        if (event.target.classList.contains("remove-btn")) {
+
+            const rows =
+                container.querySelectorAll(".item-row");
+
+            /*
+            At least one row should remain
+            */
+
+            if (rows.length === 1) {
+
+                const row = rows[0];
+
+                row.querySelector(".product-select").value = "";
+
+                row.querySelector(".price-input").value = "0.00";
+
+                row.querySelector(".quantity-input").value = "1";
+
+                row.querySelector(".item-total").textContent =
+                    "0.00";
+
+            } else {
+
+                event.target.closest(".item-row").remove();
+
+            }
+
+            calculateAll();
+
+            updateEmptyMessage();
+
+        }
+
+    });
+
+
+    /*
+    --------------------------------------------------
+    CALCULATE ONE ROW
+    --------------------------------------------------
+    */
+
+    function calculateRow(row) {
+
+        const price =
+            parseFloat(
+                row.querySelector(".price-input").value
+            ) || 0;
+
+        const quantity =
+            parseInt(
+                row.querySelector(".quantity-input").value
+            ) || 0;
+
+        const total = price * quantity;
+
+        row.querySelector(".item-total").textContent =
+            total.toFixed(2);
+
+        calculateGrandTotal();
+
+    }
+
+
+    /*
+    --------------------------------------------------
+    CALCULATE ALL
+    --------------------------------------------------
+    */
+
+    function calculateAll() {
+
+        let subtotal = 0;
+
+        const rows =
+            container.querySelectorAll(".item-row");
+
+        rows.forEach(function (row) {
+
+            const price =
+                parseFloat(
+                    row.querySelector(".price-input").value
+                ) || 0;
+
+            const quantity =
+                parseInt(
+                    row.querySelector(".quantity-input").value
+                ) || 0;
+
+            const total = price * quantity;
+
+            row.querySelector(".item-total").textContent =
+                total.toFixed(2);
+
+            subtotal += total;
+
+        });
+
+        subtotalElement.textContent =
+            subtotal.toFixed(2);
+
+        calculateGrandTotal();
+
+    }
+
+
+    /*
+    --------------------------------------------------
+    GRAND TOTAL
+    --------------------------------------------------
+    */
+
+    function calculateGrandTotal() {
+
+        let subtotal = 0;
+
+        const rows =
+            container.querySelectorAll(".item-row");
+
+        rows.forEach(function (row) {
+
+            const price =
+                parseFloat(
+                    row.querySelector(".price-input").value
+                ) || 0;
+
+            const quantity =
+                parseInt(
+                    row.querySelector(".quantity-input").value
+                ) || 0;
+
+            subtotal += price * quantity;
+
+        });
+
+        const tax =
+            parseFloat(taxAmount.value) || 0;
+
+        const grandTotal =
+            subtotal + tax;
+
+        subtotalElement.textContent =
+            subtotal.toFixed(2);
+
+        grandTotalElement.textContent =
+            grandTotal.toFixed(2);
+
+    }
+
+
+    /*
+    --------------------------------------------------
+    EMPTY MESSAGE
+    --------------------------------------------------
+    */
+
+    function updateEmptyMessage() {
+
+        const rows =
+            container.querySelectorAll(".item-row");
+
+        if (rows.length === 0) {
+            emptyMessage.style.display = "block";
+        } else {
+            emptyMessage.style.display = "none";
+        }
+
+    }
+
+
+    /*
+    --------------------------------------------------
+    INITIAL CALCULATION
+    --------------------------------------------------
+    */
+
+    calculateAll();
+    updateEmptyMessage();
+
+
+    /*
+    --------------------------------------------------
+    TAX CHANGE
+    --------------------------------------------------
+    */
+
+    taxAmount.addEventListener("input", function () {
+
+        calculateGrandTotal();
+
+    });
+
+});
+
+</script>
+
+{% endblock %}

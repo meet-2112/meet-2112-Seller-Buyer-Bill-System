@@ -1,0 +1,61 @@
+{% extends 'bills/base.html' %}
+
+{% block title %}Verify Bill | Seller Buyer Bill System{% endblock %}
+
+{% block content %}
+<div style="max-width: 680px; margin: 20px auto;">
+    <div class="card" style="margin-bottom: 24px;">
+        <div class="card-header">
+            <h2 class="card-title">🔍 Verify Digital Bill</h2>
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 20px;">
+            Enter the human-readable Bill ID (e.g. <code>BILL-2026-XXXXXX</code>) to verify authenticity directly from the central register.
+        </p>
+
+        <form method="GET" action="{% url 'verify_bill_search' %}" style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <input type="text" name="bill_id" value="{{ query_id }}" class="form-input" placeholder="Enter Bill ID (e.g. BILL-2026-123456)" required style="flex: 1; min-width: 240px;">
+            <button type="submit" class="btn btn-primary">Check Validity</button>
+        </form>
+    </div>
+
+    {% if searched %}
+        {% if bill %}
+            <div style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: var(--radius-lg); padding: 24px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span style="font-size: 1.5rem;">✅</span>
+                        <div>
+                            <h3 style="color: #6ee7b7; font-size: 1.15rem; font-weight: 700;">Valid Invoice Found</h3>
+                            <span style="color: var(--text-muted); font-size: 0.8125rem;">ID: {{ bill.bill_id }}</span>
+                        </div>
+                    </div>
+                    <a href="{% url 'scan_bill' bill.bill_id %}" class="btn btn-success btn-sm">Open Full Invoice &rarr;</a>
+                </div>
+
+                <div class="invoice-meta-grid" style="margin-bottom: 0;">
+                    <div class="meta-block">
+                        <div class="meta-title">Seller</div>
+                        <div class="meta-content">{{ bill.seller.get_full_name|default:bill.seller.username }}</div>
+                    </div>
+                    <div class="meta-block">
+                        <div class="meta-title">Issued Date</div>
+                        <div class="meta-content">{{ bill.created_at|date:"M d, Y" }}</div>
+                    </div>
+                    <div class="meta-block">
+                        <div class="meta-title">Grand Total</div>
+                        <div class="meta-content" style="color: #34d399;">₹{{ bill.grand_total|floatformat:2 }}</div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); border-radius: var(--radius-lg); padding: 24px; text-align: center;">
+                <span style="font-size: 2rem;">❌</span>
+                <h3 style="color: #fca5a5; font-size: 1.15rem; font-weight: 700; margin-top: 8px;">Invalid or Unregistered Bill</h3>
+                <p style="color: var(--text-muted); font-size: 0.875rem; margin-top: 6px;">
+                    No record found for ID: <code>{{ query_id }}</code>. Please ensure the ID is typed correctly.
+                </p>
+            </div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

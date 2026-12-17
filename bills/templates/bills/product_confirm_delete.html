@@ -1,0 +1,28 @@
+{% extends 'bills/base.html' %}
+
+{% block title %}Delete Product | Seller Buyer Bill System{% endblock %}
+
+{% block content %}
+<div style="max-width: 500px; margin: 40px auto;">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title" style="color: var(--danger);">Confirm Product Deletion</h2>
+        </div>
+
+        <p style="color: var(--text-main); margin-bottom: 20px;">
+            Are you sure you want to delete the product <strong>"{{ product.name }}"</strong>?
+        </p>
+        <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 28px;">
+            Note: Existing historical bills containing this item will retain their records, but this item will be removed from your active catalog.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+            <div style="display: flex; gap: 12px;">
+                <button type="submit" class="btn btn-danger" style="flex: 1;">Yes, Delete Product</button>
+                <a href="{% url 'seller_products' %}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

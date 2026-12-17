@@ -1,0 +1,6 @@
+Django>=5.0.0
+fastapi>=0.110.0
+uvicorn>=0.28.0
+qrcode>=7.4.2
+Pillow>=10.0.0
+pydantic>=2.0.0
